@@ -86,7 +86,8 @@ const POE_WATCH_BASE = "https://api.poe.watch";
 export async function fetchOriginatorMapRows(league: string, divineRate: number): Promise<NinjaFetchedItem[]> {
   const url = `${POE_WATCH_BASE}/get?category=map&league=${encodeURIComponent(league)}`;
   try {
-    const res = await fetch(url);
+    // Bounded, so a hung poe.watch never holds the poe.ninja run past its job timeout.
+    const res = await fetch(url, { signal: AbortSignal.timeout(20_000) });
     if (!res.ok) {
       console.log(`  poe.watch maps: ${res.status} for ${league}, no Originator map rows`);
       return [];
