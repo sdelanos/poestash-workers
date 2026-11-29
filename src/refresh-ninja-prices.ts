@@ -45,6 +45,7 @@
 import "dotenv/config";
 import postgres from "postgres";
 import { fetchAllNinjaPrices } from "./lib/ninja-fetcher";
+import { fetchOriginatorMapRows } from "./lib/originator-maps";
 import { fetchAllPoe2Prices } from "./lib/ninja-fetcher-poe2";
 import { delistMinRatio, markDelisted, type NinjaFeed } from "./lib/ninja-delisting";
 import { discoverPoe1Leagues, discoverPoe2Leagues } from "./lib/ninja-leagues";
@@ -159,6 +160,10 @@ async function refreshOneLeague(
       league,
       previous?.divine_rate ?? 0,
     ));
+    // The Originator's maps, which poe.ninja pools into the plain tier: rows of
+    // its Map feed from poe.watch (lib/originator-maps.ts), kept or delisted
+    // with that feed.
+    if (rows.length > 0) rows = [...rows, ...(await fetchOriginatorMapRows(league, divineRate))];
   }
 
   if (rows.length === 0) {
