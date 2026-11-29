@@ -24,6 +24,7 @@ export interface PoeWatchMapItem {
   change?: number | null;
   divine?: number | null;
   sevenDaysHistory?: (number | null)[] | null;
+  lowConfidence?: boolean | null;
 }
 
 /** poe.watch's names for an Originator map: its tier plus a half, an 8-mod one apart. */
@@ -42,8 +43,11 @@ export function sparkOf(history: readonly (number | null | undefined)[] | null |
 /**
  * poe.watch's Originator map entries as rows of poe.ninja's Map feed: named as
  * poe.watch names them, lower-cased ("map (tier 16.5)"), a `details_id` of
- * their own that poe.ninja's never takes, poe.watch's mean as the price and its
- * daily count as the listings. An entry without a positive mean is left out.
+ * their own that poe.ninja's never takes, poe.watch's mean as the price, its
+ * daily count as the listings and its lowConfidence as the row's own verdict
+ * (app decision 705: poe.watch has no poe.ninja `count`, so the app grades the
+ * row on this flag and the listings). An entry without the flag reads as
+ * flagged. An entry without a positive mean is left out.
  */
 export function originatorMapRows(
   items: readonly PoeWatchMapItem[],
@@ -71,6 +75,7 @@ export function originatorMapRows(
       detailsId: `map-tier-${match[1]}-5${eight ? "-8-mods" : ""}-poewatch`,
       sparklineData: spark.length ? spark : null,
       totalChange: typeof item.change === "number" ? item.change : null,
+      lowConfidence: item.lowConfidence !== false,
     });
   }
   return rows;

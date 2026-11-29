@@ -244,6 +244,9 @@ export interface NinjaFetchedItem {
   receiveValue?: number | null;
   payListingCount?: number | null;
   receiveListingCount?: number | null;
+  /** poe.watch's own verdict on a row it prices (./originator-maps.ts); absent
+   *  on poe.ninja's rows, which carry `count`. */
+  lowConfidence?: boolean | null;
   // Tooltip source fields (uniques only). flavourText is normalized to lines.
   implicitModifiers?: { text: string; optional?: boolean }[] | null;
   flavourText?: string[] | null;
