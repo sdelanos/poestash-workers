@@ -25,29 +25,9 @@
 
 import "dotenv/config";
 import postgres from "postgres";
-import { type DigestRow, firstHour, GAME, KEEP_DAYS, shapeHour, walkDigest } from "./lib/exchange-digest";
+import { firstHour, GAME, KEEP_DAYS, shapeHour, walkDigest } from "./lib/exchange-digest";
+import { storeHour } from "./lib/exchange-digest-store";
 import { revalidateAppPrices } from "./lib/revalidate-app";
-
-const BATCH_SIZE = 1000;
-const COLUMNS = [
-  "game",
-  "league",
-  "hour",
-  "item_id",
-  "quote_id",
-  "item_volume",
-  "quote_volume",
-  "item_stock",
-  "quote_stock",
-] as const;
-
-async function insert(sql: postgres.Sql, rows: DigestRow[]) {
-  for (let i = 0; i < rows.length; i += BATCH_SIZE) {
-    const batch = rows.slice(i, i + BATCH_SIZE);
-    // Each hour is read once; a rerun over a stored hour changes nothing.
-    await sql`INSERT INTO exchange_digest ${sql(batch, ...COLUMNS)} ON CONFLICT DO NOTHING`;
-  }
-}
 
 async function main() {
   const dryRun = process.argv.includes("--dry-run");
@@ -77,7 +57,7 @@ async function main() {
     let written = 0;
     const hours = await walkDigest(from, async (hour, digest) => {
       const rows = shapeHour(digest, hour);
-      await insert(sql, rows);
+      await storeHour(sql, rows);
       written += rows.length;
       console.log(`  ${new Date(hour * 1000).toISOString()}: ${rows.length} rows`);
     });
