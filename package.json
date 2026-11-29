@@ -12,6 +12,7 @@
     "refresh:roast-rares": "tsx src/refresh-roast-rare-prices.ts",
     "refresh:leagues": "tsx src/refresh-leagues.ts",
     "refresh:warrant-corpus": "tsx src/refresh-warrant-corpus.ts",
+    "refresh:exchange-digest": "tsx src/refresh-exchange-digest.ts",
     "analyse:warrant-corpus": "tsx src/analyse-warrant-corpus.ts",
     "test": "vitest run"
   },

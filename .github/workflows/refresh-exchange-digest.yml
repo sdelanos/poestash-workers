@@ -1,0 +1,45 @@
+name: Refresh Exchange Digest
+on:
+  # Hourly at :10, once GGG's digest has closed the last hour: reads each new
+  # hour of PoE 2's Currency Exchange digest into exchange_digest. The cadence
+  # lives in the `vercel.json` cron that fires this event; no `schedule:`
+  # fallback (ADR 0063).
+  #
+  # Fired by /api/cron/dispatch-worker in sdelanos/poestash. The `types`
+  # value is the contract: that route sends this exact event_type, and GitHub
+  # answers 204 for an event type nothing listens for, so renaming one side
+  # silently stops the runs (ADR 0063).
+  #
+  # Inert until the app ships its table (migration 0057): the run sees no
+  # exchange_digest and exits clean, writing nothing.
+  repository_dispatch:
+    types: [refresh-exchange-digest]
+  workflow_dispatch: {}
+
+concurrency:
+  group: exchange-digest-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      # The app call after a write (src/lib/revalidate-app.ts), naming the
+      # `exchange` feed: it expires nothing (the app's decision 576). A failed
+      # call warns, never fails the run.
+      POESTASH_APP_URL: ${{ vars.POESTASH_APP_URL }}
+      CRON_SECRET: ${{ secrets.CRON_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Refresh the exchange digest
+        run: npx tsx src/refresh-exchange-digest.ts
