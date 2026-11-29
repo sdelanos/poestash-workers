@@ -116,6 +116,7 @@ function toDbRow(row: NinjaFetchedItem, now: Date) {
     receive_value: row.receiveValue ?? null,
     pay_listing_count: row.payListingCount ?? null,
     receive_listing_count: row.receiveListingCount ?? null,
+    low_confidence: row.lowConfidence ?? null,
     // Listed again: clears a mark (lib/ninja-delisting.ts).
     delisted_at: null,
     updated_at: now,

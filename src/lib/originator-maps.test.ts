@@ -12,6 +12,7 @@ const COVENS: PoeWatchMapItem[] = [
     change: -15,
     divine: 0.29,
     sevenDaysHistory: [36.625, 45.25, 46.91, 47.21, 44.33, 35.58, 33.79],
+    lowConfidence: false,
   },
   { name: "Map (Tier 16.5, 8 mods)", icon: "https://web.poecdn.com/originator16.png", mean: 40, daily: 74510, change: -8 },
   { name: "Map (Tier 16, 8 mods)", mean: 2, daily: 32826 },
@@ -33,6 +34,7 @@ describe("originatorMapRows", () => {
       icon: "https://web.poecdn.com/originator16.png",
       listingCount: 103584,
       totalChange: -15,
+      lowConfidence: false,
     });
     expect(plain?.divineValue).toBeCloseTo(35 / 120);
     expect(plain?.sparklineData?.[0]).toBe(0);
@@ -48,6 +50,25 @@ describe("originatorMapRows", () => {
       0,
     );
     expect(rows.map((r) => [r.itemName, r.divineValue])).toEqual([["map (tier 16.5, 8 mods)", 0.33]]);
+  });
+});
+
+describe("poe.watch's own verdict (app decision 705)", () => {
+  it("carries lowConfidence as it is, and reads a missing flag as flagged", () => {
+    const rows = originatorMapRows(
+      [
+        { name: "Map (Tier 16.5)", mean: 9, daily: 0, lowConfidence: false },
+        { name: "Map (Tier 16.5, 8 mods)", mean: 10, daily: 0, lowConfidence: true },
+        { name: "Map (Tier 15.5)", mean: 5, daily: 12 },
+      ],
+      "Hardcore",
+      200,
+    );
+    expect(rows.map((r) => [r.itemName, r.lowConfidence])).toEqual([
+      ["map (tier 16.5)", false],
+      ["map (tier 16.5, 8 mods)", true],
+      ["map (tier 15.5)", true],
+    ]);
   });
 });
 
