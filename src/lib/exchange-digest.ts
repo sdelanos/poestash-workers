@@ -1,6 +1,6 @@
 /**
  * GGG's Currency Exchange digest for PoE 2, shaped into `exchange_digest` rows
- * (the app's migration `db/migrations/0057_exchange_digest.sql`, decision 719
+ * (the app's migration `db/migrations/0057_exchange_digest.sql`, decision 762
  * there). Pure, but for the walk, which takes its fetch.
  *
  * The digest (`GET https://web.poecdn.com/api/currency-exchange/poe2/<hour>`)

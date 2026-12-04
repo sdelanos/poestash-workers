@@ -3,7 +3,7 @@
  * each closed hour once, from the hour after the newest stored, every public
  * league's markets priced in exalts, chaos or divines (lib/exchange-digest).
  * Then prunes the hours older than 8 days. Feeds Flips' Exchange on PoE 2 in
- * the app (its decision 719).
+ * the app (its decision 762).
  *
  * Usage:
  *   npx tsx src/refresh-exchange-digest.ts [--dry-run]
