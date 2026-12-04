@@ -17,6 +17,8 @@
  *     We read `core.rates.chaos` (chaos per primary unit) to convert every
  *     row's `primaryValue` into the canonical `chaosValue` schema column, then
  *     derive `divineValue` from chaos. See `getRateInfo` for the full math.
+ *     The exchange feed's hourly `volumePrimaryValue` converts the same way and
+ *     is stored in divines, whatever the primary.
  *     Both feeds share the one rate fetched up front from Currency.
  */
 
@@ -167,7 +169,12 @@ async function fetchCategory(
       detailsId: item.detailsId,
       sparklineData: line.sparkline?.data ?? null,
       totalChange: line.sparkline?.totalChange ?? null,
-      volume: line.volumePrimaryValue ?? null,
+      // Divines traded per hour, the unit the app reads (its data.md "hourly
+      // volume"): poe.ninja gives it in the primary unit, which flip-flops.
+      volume:
+        line.volumePrimaryValue == null
+          ? null
+          : (line.volumePrimaryValue * chaosRatio) / rate.divineRate,
     });
   }
 
