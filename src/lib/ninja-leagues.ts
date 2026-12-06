@@ -11,14 +11,16 @@
  * league, and `id` is what the overview endpoints take as `league`. It carries
  * no `hardcore` or `isPrivate` flag, so PoE 2's filter reads the name.
  *
- *   - PoE 2: we price every softcore public challenge league listed
- *     (`poe2LeaguesToPrice`). poe.ninja keeps the previous league listed
+ *   - PoE 2: we price Standard and every softcore public challenge league
+ *     listed (`poe2LeaguesToPrice`). Standard has a Currency Exchange economy
+ *     of its own (a divine at 305.7 exalted on 2026-12-06 against 385.6 in
+ *     Forbidden Rites), so a Standard stash priced at the challenge league's
+ *     rates was off. poe.ninja keeps the previous league listed
  *     while its economy feed still prices it (Forbidden Rites beside Runes of
  *     Aldur in 2026-11), and filtering on index-state's old `indexed` flag
  *     once froze that league's prices for two months. A listed league with no
  *     trades yet answers an empty feed, which the fetcher already skips.
- *     Between leagues only the permanent leagues are left, so this returns []
- *     and the caller exits cleanly.
+ *     Between leagues Standard is left alone.
  *   - PoE 1: the list is already the priced set (Standard, Hardcore, plus the
  *     live challenge league and its HC variant). So we return them all. The
  *     permanent leagues are always present, so PoE 1 discovery is never
@@ -44,13 +46,12 @@ const isHardcore = (name: string) => /^(HC|Hardcore)\b/.test(name);
 /** A private league's name ends in its id, as `My League (PL12345)`. */
 const isPrivate = (name: string) => /\(PL\d+\)$/.test(name);
 
-/** PoE 2's leagues to price: every public softcore challenge league, by id.
- *  Standard, Hardcore and the HC/SSF/Ruthless variants stay out. Pure. */
+/** PoE 2's leagues to price: Standard and every public softcore challenge
+ *  league, by id. Hardcore and the HC/SSF/Ruthless variants stay out. Pure. */
 export function poe2LeaguesToPrice(leagues: EconomyLeague[]): string[] {
   return leagues
     .filter(
       (l) =>
-        l.name !== "Standard" &&
         !isHardcore(l.name) &&
         !isPrivate(l.name) &&
         !NO_ECONOMY.some((s) => l.name.includes(s)),
@@ -74,8 +75,8 @@ async function fetchEconomyLeagues(game: "poe1" | "poe2"): Promise<EconomyLeague
   return data as EconomyLeague[];
 }
 
-/** PoE 2: the public softcore challenge leagues poe.ninja lists
- *  (`poe2LeaguesToPrice`). Empty between leagues. */
+/** PoE 2: Standard and the public softcore challenge leagues poe.ninja lists
+ *  (`poe2LeaguesToPrice`). Standard alone between leagues. */
 export async function discoverPoe2Leagues(): Promise<string[]> {
   return poe2LeaguesToPrice(await fetchEconomyLeagues("poe2"));
 }

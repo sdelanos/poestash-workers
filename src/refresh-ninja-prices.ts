@@ -249,19 +249,16 @@ async function resolveLeagues(game: Game, league: string): Promise<string[]> {
   if (league !== "auto") return [league];
 
   // "auto": follow poe.ninja's current league set so rollovers need no code
-  // change. PoE 1 always includes the permanent leagues, so it's never empty;
-  // PoE 2 is empty between leagues.
+  // change. Both games always include Standard, so this is empty only when
+  // poe.ninja lists nothing to price.
   const leagues =
     game === "poe2" ? await discoverPoe2Leagues() : await discoverPoe1Leagues();
 
   if (leagues.length === 0) {
-    // Not an error: no challenge league is listed right now — the expected gap between
-    // one league ending and the next launching. Returning [] makes main()
-    // skip the refresh and exit 0, so the hourly cron stays green instead of
-    // emailing a failure every hour until the new league is listed. A
+    // Not an error: poe.ninja lists no league to price right now. Returning []
+    // makes main() skip the refresh and exit 0, so the cron stays green. A
     // genuine outage throws from discovery (non-OK HTTP) and still fails loud.
-    console.log(
-      `No ${game} leagues to price on poe.ninja right now (between leagues) — nothing to refresh.`,
+    console.log(`No ${game} leagues to price on poe.ninja right now — nothing to refresh.`,
     );
     return [];
   }

@@ -16,12 +16,12 @@ const NOV_2026 = [
 const league = (name: string) => ({ id: name, name });
 
 describe("poe2LeaguesToPrice", () => {
-  it("prices every softcore challenge league listed", () => {
-    expect(poe2LeaguesToPrice(NOV_2026)).toEqual(["Forbidden Rites", "Runes of Aldur"]);
+  it("prices Standard and every softcore challenge league listed", () => {
+    expect(poe2LeaguesToPrice(NOV_2026)).toEqual(["Forbidden Rites", "Runes of Aldur", "Standard"]);
   });
 
-  it("between leagues: only permanent leagues listed -> nothing", () => {
-    expect(poe2LeaguesToPrice([league("Standard"), league("Hardcore")])).toEqual([]);
+  it("between leagues: only permanent leagues listed -> Standard", () => {
+    expect(poe2LeaguesToPrice([league("Standard"), league("Hardcore")])).toEqual(["Standard"]);
   });
 
   it("leaves out hardcore, private leagues and SSF/Ruthless variants", () => {
