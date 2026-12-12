@@ -51,6 +51,9 @@ export const POE2_CATEGORIES: Poe2Category[] = [
   { label: "Liquid Emotions", slug: "liquid-emotions",      apiType: "Delirium",            view: "exchange" },
   { label: "Catalysts",       slug: "breach-catalyst",      apiType: "Breach",              view: "exchange" },
   { label: "Verisium",        slug: "verisium",             apiType: "Verisium",            view: "exchange" },
+  // 1.0's league materials (Crimson Iron, Auric Gold…). In poe.ninja's API
+  // from Conquerors of Wraeclast (2026-12-11), before its sidebar lists them.
+  { label: "Forgemarks",      slug: "forgemarks",           apiType: "Forgemarks",          view: "exchange" },
   // EQUIPMENT — named-item feed. Verified 2026-05-27 against poe.ninja's
   // PoE 2 metadata: types are PLURAL (UniqueWeapons, not UniqueWeapon) and
   // Relics use "UniqueSanctumRelics". Don't "correct" them to the PoE 1
