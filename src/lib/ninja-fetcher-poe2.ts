@@ -67,9 +67,15 @@ async function getRateInfo(league: string): Promise<RateInfo | null> {
   // zero items — no divine rate exists yet because nothing has been sold.
   // Treat it as "not priced yet" (null) rather than a malformed response: it
   // self-heals the instant real trades populate the feed, with no code change.
+  // A league poe.ninja lists but doesn't index answers the same way with a
+  // stray line or two (PoE 2's Standard from 1.0's launch on 2026-12-11:
+  // Exalted Orb and Chance Shard, `rates: {}`, primary flipping between
+  // "exalted" and "chaos"), so no rate at all and no priced Divine Orb reads
+  // as not priced yet too. Either one present and the math below fails loud.
   const hasItems = (data.items?.length ?? 0) > 0;
-  const hasChaosRate = (data.core?.rates?.chaos ?? 0) > 0;
-  if (!hasItems && !hasChaosRate) {
+  const hasRate = Object.values(data.core?.rates ?? {}).some((r) => r > 0);
+  const hasDivine = findPrimaryValue(data, "Divine Orb") > 0;
+  if (!hasRate && (!hasItems || !hasDivine)) {
     return null;
   }
 

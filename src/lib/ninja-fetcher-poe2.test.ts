@@ -43,3 +43,53 @@ describe("fetchAllPoe2Prices volume", () => {
     });
   }
 });
+
+/** The Currency feed answers `currency`, every other category an empty feed. */
+function stubCurrency(currency: unknown) {
+  vi.stubGlobal("fetch", async (input: string) => {
+    const body = String(input).includes("type=Currency") ? currency : { lines: [], items: [] };
+    return new Response(JSON.stringify(body), { status: 200 });
+  });
+}
+
+describe("fetchAllPoe2Prices rate", () => {
+  it("skips a league whose feed is empty", async () => {
+    stubCurrency({ core: { primary: "chaos", rates: {} }, lines: [], items: [] });
+    expect(await fetchAllPoe2Prices("Standard")).toBeNull();
+  });
+
+  // PoE 2's Standard from 1.0's launch (2026-12-11), which poe.ninja doesn't
+  // index: a stray line or two, no rates, the primary flipping between
+  // exalted and chaos. Both shapes threw, and 13 hourly runs of 18 went red.
+  it("skips a league with a few lines and no rates (exalted primary)", async () => {
+    stubCurrency({
+      core: { primary: "exalted", secondary: "divine", rates: {} },
+      items: [
+        { id: "exalted", name: "Exalted Orb" },
+        { id: "chance-shard", name: "Chance Shard" },
+      ],
+      lines: [{ id: "exalted" }, { id: "chance-shard", primaryValue: 0.05 }],
+    });
+    expect(await fetchAllPoe2Prices("Standard")).toBeNull();
+  });
+
+  it("skips a league with a few lines and no Divine Orb (chaos primary)", async () => {
+    stubCurrency({
+      core: { primary: "chaos", rates: {} },
+      items: [{ id: "exalted", name: "Exalted Orb" }],
+      lines: [{ id: "exalted", primaryValue: 0.1 }],
+    });
+    expect(await fetchAllPoe2Prices("Standard")).toBeNull();
+  });
+
+  // A priced Divine Orb with no chaos rate is a changed answer, not a league
+  // waiting for trades: still loud.
+  it("fails when the Divine Orb is priced but no chaos rate comes with it", async () => {
+    stubCurrency({
+      core: { primary: "exalted", rates: {} },
+      items: [{ id: "divine", name: "Divine Orb" }],
+      lines: [{ id: "divine", primaryValue: 300 }],
+    });
+    await expect(fetchAllPoe2Prices("Fate of the Vaal")).rejects.toThrow(/No chaos rate/);
+  });
+});
